@@ -1,0 +1,29 @@
+Step 6 - Regulation ablation (stress scenario)
+Suffix: _v2
+w_reserve = 0.6, regulation capped at 0.2
+5 seeds × 300k steps
+Reward weights (besides w_reserve): {'w_unemployment': 1.0, 'w_growth': 0.5, 'w_debt': 0.8, 'w_borrow': 0.6, 'w_policy_cost': 0.02}
+Tipping threshold θ = 0.5
+
+
+====================================================================================================
+REGULATION ABLATION - RESULT
+====================================================================================================
+  run                                 final Res    mean u     mean g   final y   reward ex-Res     tip
+  ------------------------------------------------------------------------------------------------
+  w=0.60, reg CAPPED ≤0.20         0.550±0.001    0.0779   -0.03104     0.078          -5.892   Never
+  w=0.60, uncapped                 0.558±0.007    0.0726   -0.04066     0.035          -5.370   Never
+  w=0.00, unpenalised baseline     0.539±0.000    0.0845   -0.02042     0.195          -5.150   Never
+  ------------------------------------------------------------------------------------------------
+
+  Effective mean reg under the cap: 0.200  (uncapped w=0.60: 0.929)
+  Δ final Res vs uncapped w=0.60 : -0.0078
+  Δ final Res vs w=0.00 baseline : +0.0105
+  Δ mean u    vs uncapped w=0.60 : +0.0053
+  Δ mean g    vs uncapped w=0.60 : +0.00963  (growth recovers)
+
+  Prediction check:
+    1. Res falls back to/below 0.539 baseline .... FAIL (0.550)
+    2. mean u rises toward/above 0.0845 ......... PARTIAL (0.0779)
+    3. growth improves vs uncapped w=0.60 ....... PASS (-0.03104 vs -0.04066)
+====================================================================================================

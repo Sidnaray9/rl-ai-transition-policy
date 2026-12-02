@@ -1,0 +1,21 @@
+Step 3 - Reward Sensitivity Sweep (stress scenario)
+Suffix: _v2
+All weights: 5 seeds × 300k steps (no separate confirmation run - every row is at full fidelity)
+w=0.00 trained fresh here, not reloaded from Step 2B
+Reward weights (besides w_reserve): {'w_unemployment': 1.0, 'w_growth': 0.5, 'w_debt': 0.8, 'w_borrow': 0.6, 'w_policy_cost': 0.02}
+Tipping threshold θ = 0.5
+Generated in EVAL_ONLY mode: saved models re-evaluated, not retrained (env is deterministic, so rows are unchanged).
+
+ w_res            Reward   Reward(ex-Res)      Final Res    Tip θ   Mean u     Mean g   Final y  Final d/Y  MeanSpend
+----------------------------------------------------------------------------------------------------------------------
+  0.00   -5.150±0.047    -5.150±0.047   0.539±0.000    Never   0.0845   -0.02042     0.195      0.476      0.002
+  0.10   -7.431±0.085    -5.233±0.099   0.540±0.000    Never   0.0844   -0.02230     0.175      0.390      0.008
+  0.30  -11.908±0.430    -5.450±0.313   0.549±0.010    Never   0.0782   -0.03445     0.065      0.618      0.001
+  0.60  -18.056±0.461    -5.370±0.380   0.558±0.007    Never   0.0726   -0.04066     0.035      0.788      0.000
+----------------------------------------------------------------------------------------------------------------------
+
+Headline weight: WITHDRAWN - the rule (smallest w_reserve with mean final Res > θ) is satisfied by every row including the unpenalised w=0.00 baseline, so it carries no information under Calibration B. No headline weight is reported.
+
+Cost of the reserve defence, w=0.00 → 0.60: final Res 0.539 → 0.558 (+0.018), bought with final output 0.195 → 0.035 (5.5x lower).
+NB: output declines at every weight (mean g < 0 throughout) - this is the stress scenario,
+    so the comparison is bad vs much worse, not growth vs no growth.

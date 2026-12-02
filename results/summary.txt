@@ -1,0 +1,6 @@
+Scenario: stable  Steps: 300000  Seeds: [0, 1, 2, 3, 4]
+
+PPO per-seed finals: [-3.104, -3.083, -3.098, -3.147, -3.136]
+PPO mean ± std: -3.113 ± 0.024
+Rule-based:     -19.681
+Random:         -36.826

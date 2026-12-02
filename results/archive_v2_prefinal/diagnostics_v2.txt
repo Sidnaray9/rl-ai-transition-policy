@@ -1,0 +1,68 @@
+====================================================================================================
+Step 5 diagnostic - Calibration-B (v2) policy behaviour   [suffix '_v2']
+  Params: eps1=0.06  eps2=0.02  d_safe=1.05  theta=0.5  tip_mult=2.5
+  Reward: {'w_unemployment': 1.0, 'w_growth': 0.5, 'w_debt': 0.8, 'w_borrow': 0.6, 'w_policy_cost': 0.02, 'w_reserve': 0.0}
+  5 seeds, deterministic, horizon=80
+====================================================================================================
+
+── calm-trained, stress eval ─────────────────────────────────────────────
+   final Res      0.537 ± 0.000     tipping: never (all 5 seeds)
+   mean u         0.0851          max debt/GDP: 0.993  (d_safe=1.05)
+   erosion        exogenous 0.3220 | u-excess 0.0405 | DEBT 0.0000 ± 0.0000
+   actions        tax 0.262  train 0.021  transfer 0.000  reg 0.000
+   per-seed Res   0.538  0.538  0.537  0.538  0.538
+
+── calm-trained, calm eval ───────────────────────────────────────────────
+   final Res      0.876 ± 0.000     tipping: never (all 5 seeds)
+   mean u         0.0733          max debt/GDP: 0.992  (d_safe=1.05)
+   erosion        exogenous 0.0000 | u-excess 0.0241 | DEBT 0.0000 ± 0.0000
+   actions        tax 0.209  train 0.021  transfer 0.000  reg 0.000
+   per-seed Res   0.876  0.876  0.875  0.876  0.876
+
+── stress-trained, stress eval ───────────────────────────────────────────
+   final Res      0.538 ± 0.000     tipping: never (all 5 seeds)
+   mean u         0.0846          max debt/GDP: 0.990  (d_safe=1.05)
+   erosion        exogenous 0.3220 | u-excess 0.0395 | DEBT 0.0000 ± 0.0000
+   actions        tax 0.288  train 0.002  transfer 0.000  reg 0.242
+   per-seed Res   0.539  0.539  0.539  0.538  0.538
+
+── stress-trained, calm eval ─────────────────────────────────────────────
+   final Res      0.878 ± 0.000     tipping: never (all 5 seeds)
+   mean u         0.0728          max debt/GDP: 0.989  (d_safe=1.05)
+   erosion        exogenous 0.0000 | u-excess 0.0219 | DEBT 0.0000 ± 0.0000
+   actions        tax 0.295  train 0.000  transfer 0.000  reg 0.257
+   per-seed Res   0.878  0.878  0.878  0.878  0.878
+
+── sweep w_reserve=0.00, stress eval ─────────────────────────────────────
+   final Res      0.538 ± 0.000     tipping: never (all 5 seeds)
+   mean u         0.0846          max debt/GDP: 0.990  (d_safe=1.05)
+   erosion        exogenous 0.3220 | u-excess 0.0395 | DEBT 0.0000 ± 0.0000
+   actions        tax 0.288  train 0.002  transfer 0.000  reg 0.242
+   per-seed Res   0.539  0.539  0.539  0.538  0.538
+
+── sweep w_reserve=0.10, stress eval ─────────────────────────────────────
+   final Res      0.539 ± 0.000     tipping: never (all 5 seeds)
+   mean u         0.0845          max debt/GDP: 0.993  (d_safe=1.05)
+   erosion        exogenous 0.3220 | u-excess 0.0393 | DEBT 0.0000 ± 0.0000
+   actions        tax 0.344  train 0.008  transfer 0.000  reg 0.262
+   per-seed Res   0.538  0.539  0.539  0.539  0.539
+
+── sweep w_reserve=0.30, stress eval ─────────────────────────────────────
+   final Res      0.548 ± 0.010     tipping: never (all 5 seeds)
+   mean u         0.0784          max debt/GDP: 1.009  (d_safe=1.05)
+   erosion        exogenous 0.3220 | u-excess 0.0299 | DEBT 0.0000 ± 0.0000
+   actions        tax 0.459  train 0.001  transfer 0.000  reg 0.621
+   per-seed Res   0.560  0.543  0.560  0.538  0.539
+
+── sweep w_reserve=0.60, stress eval ─────────────────────────────────────
+   final Res      0.557 ± 0.007     tipping: never (all 5 seeds)
+   mean u         0.0727          max debt/GDP: 1.001  (d_safe=1.05)
+   erosion        exogenous 0.3220 | u-excess 0.0213 | DEBT 0.0000 ± 0.0000
+   actions        tax 0.423  train 0.000  transfer 0.000  reg 0.929
+   per-seed Res   0.560  0.543  0.560  0.560  0.560
+
+====================================================================================================
+Baselines (same rollout, same params/weights)
+====================================================================================================
+  rule_based / stable  final Res 0.759  tip None  max d 1.129  mean u 0.0566  e_debt 0.1368  spend 0.726
+  rule_based / stress  final Res 0.000  tip 43  max d 2.005  mean u 0.0688  e_debt 3.3833  spend 0.775

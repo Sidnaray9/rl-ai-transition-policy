@@ -1,0 +1,107 @@
+
+======================================================================================================================
+FOLLOWER-RULE SENSITIVITY - does the instrument-substitution result survive?
+======================================================================================================================
+  Perturbation : every coefficient of the four follower best-response rules scaled by (1 + delta).
+                 invest = clip(k*[0.6(1-reg)(1-A) + 0.2]) | hire = clip(k*[0.5g + 0.4(1-u)])
+                 reskill = clip(k*[0.5u + 0.3train])      | part = clip(k*[0.7 - 0.5transfer])   where k = 1 + delta
+  Design       : 5 seeds per condition, stress scenario, horizon 80, deterministic. NO RETRAINING.
+  Guards       : mirrored step() bit-identical to the core env at delta=0; delta=0 row reproduces the published v2 artefacts to 1e-9.
+  Clip check   : 4,800 follower evaluations, out-of-[0,1] pre-clip values by rule = {'invest': 0, 'hire': 0, 'reskill': 0, 'part': 0}
+                 -> no clip ever binds, so the full perturbation reaches the dynamics (nothing is absorbed by a bound).
+
+----------------------------------------------------------------------------------------------------------------------
+PERTURBATION  delta = -20%
+----------------------------------------------------------------------------------------------------------------------
+  condition                                   final Res    mean u  mean reg  mean train   final y     mean g    tip
+  w_reserve=0.00 (unpenalised)            0.5385+/-0.0003    0.0852     0.254       0.004    0.1731   -0.02188  Never
+  w_reserve=0.60 (uncapped)               0.5569+/-0.0061    0.0729     0.935       0.000    0.0356   -0.04064  Never
+  w_reserve=0.60, reg<=0.20 (ablation)    0.5492+/-0.0010    0.0782     0.200       0.442    0.0741   -0.03168  Never
+
+  erosion decomposition                     exogenous     u-excess         DEBT        total   mean tax  mean transf   max d/GDP
+  w_reserve=0.00 (unpenalised)                 0.3220       0.0406       0.0000       0.3626      0.307        0.000      1.0000
+  w_reserve=0.60 (uncapped)                    0.3220       0.0215       0.0008       0.3443      0.405        0.000      1.0665
+  w_reserve=0.60, reg<=0.20 (ablation)         0.3220       0.0299       0.0000       0.3519      0.994        0.000      1.0027
+
+----------------------------------------------------------------------------------------------------------------------
+PERTURBATION  delta = +0%   [UNPERTURBED REFERENCE - reproduces WORK_LOG §6.2/§6.3]
+----------------------------------------------------------------------------------------------------------------------
+  condition                                   final Res    mean u  mean reg  mean train   final y     mean g    tip
+  w_reserve=0.00 (unpenalised)            0.5395+/-0.0002    0.0845     0.242       0.002    0.1947   -0.02042  Never
+  w_reserve=0.60 (uncapped)               0.5577+/-0.0069    0.0726     0.929       0.000    0.0353   -0.04066  Never
+  w_reserve=0.60, reg<=0.20 (ablation)    0.5500+/-0.0006    0.0779     0.200       0.411    0.0780   -0.03104  Never
+
+  erosion decomposition                     exogenous     u-excess         DEBT        total   mean tax  mean transf   max d/GDP
+  w_reserve=0.00 (unpenalised)                 0.3220       0.0395       0.0000       0.3615      0.288        0.000      1.0000
+  w_reserve=0.60 (uncapped)                    0.3220       0.0213       0.0000       0.3433      0.423        0.000      1.0425
+  w_reserve=0.60, reg<=0.20 (ablation)         0.3220       0.0291       0.0000       0.3511      0.995        0.000      1.0022
+
+----------------------------------------------------------------------------------------------------------------------
+PERTURBATION  delta = +20%
+----------------------------------------------------------------------------------------------------------------------
+  condition                                   final Res    mean u  mean reg  mean train   final y     mean g    tip
+  w_reserve=0.00 (unpenalised)            0.5407+/-0.0001    0.0836     0.231       0.001    0.2165   -0.01909  Never
+  w_reserve=0.60 (uncapped)               0.5513+/-0.0086    0.0742     0.872       0.000    0.0357   -0.04054  Never
+  w_reserve=0.60, reg<=0.20 (ablation)    0.5509+/-0.0005    0.0774     0.200       0.392    0.0821   -0.03041  Never
+
+  erosion decomposition                     exogenous     u-excess         DEBT        total   mean tax  mean transf   max d/GDP
+  w_reserve=0.00 (unpenalised)                 0.3220       0.0383       0.0000       0.3603      0.272        0.000      1.0000
+  w_reserve=0.60 (uncapped)                    0.3220       0.0240       0.0038       0.3498      0.475        0.000      1.0864
+  w_reserve=0.60, reg<=0.20 (ablation)         0.3220       0.0281       0.0000       0.3501      0.996        0.000      1.0018
+
+======================================================================================================================
+CHANGE VS THE UNPERTURBED ENVIRONMENT (delta = 0)
+======================================================================================================================
+  condition                                delta  d final Res   d mean u  d mean reg  d mean train   d final y
+  w_reserve=0.00 (unpenalised)             -20%      -0.0010    +0.0007      +0.012        +0.002     -0.0216
+  w_reserve=0.00 (unpenalised)             +20%      +0.0012    -0.0009      -0.011        -0.001     +0.0218
+  w_reserve=0.60 (uncapped)                -20%      -0.0008    +0.0003      +0.006        +0.000     +0.0002
+  w_reserve=0.60 (uncapped)                +20%      -0.0064    +0.0016      -0.057        +0.000     +0.0003
+  w_reserve=0.60, reg<=0.20 (ablation)     -20%      -0.0007    +0.0002      +0.000        +0.031     -0.0039
+  w_reserve=0.60, reg<=0.20 (ablation)     +20%      +0.0009    -0.0005      +0.000        -0.019     +0.0041
+
+======================================================================================================================
+DOES THE INSTRUMENT-SUBSTITUTION RESULT SURVIVE?
+======================================================================================================================
+  Q1. Does the UNCAPPED agent still prefer regulation?
+      Test: mean reg at w=0.60 (uncapped) exceeds mean reg at w=0.00, and stays in the high-regulation region (> 0.60).
+        delta   reg @ w=0.60   reg @ w=0.00    ratio    verdict
+        -20%          0.935          0.254     3.68        YES
+         +0%          0.929          0.242     3.83        YES
+        +20%          0.872          0.231     3.77        YES
+
+  Q2. Does the CAPPED agent still substitute into training?
+      Test: mean train under the reg<=0.20 cap materially exceeds mean train when regulation is available (> 0.20 in absolute terms).
+        delta   train @ capped   train @ w=0.60   train @ w=0.00    verdict
+        -20%            0.442            0.000            0.004        YES
+         +0%            0.411            0.000            0.002        YES
+        +20%            0.392            0.000            0.001        YES
+
+  >> Q1 (uncapped agent prefers regulation)      : SURVIVES at all 3 perturbation levels
+  >> Q2 (capped agent substitutes into training) : SURVIVES at all 3 perturbation levels
+
+  Ordering checks that must also hold for the §6.3 story to stand:
+      delta  -20%:  Res(w=0.60) > Res(w=0.00) ok    | Res(capped) > Res(w=0.00) ok    | y(capped) > y(uncapped) ok    | u(w=0.60) < u(w=0.00) ok   
+      delta   +0%:  Res(w=0.60) > Res(w=0.00) ok    | Res(capped) > Res(w=0.00) ok    | y(capped) > y(uncapped) ok    | u(w=0.60) < u(w=0.00) ok   
+      delta  +20%:  Res(w=0.60) > Res(w=0.00) ok    | Res(capped) > Res(w=0.00) ok    | y(capped) > y(uncapped) ok    | u(w=0.60) < u(w=0.00) ok   
+
+======================================================================================================================
+STATED LIMITATION - this is the WEAKER of the two possible tests
+======================================================================================================================
+  These are FIXED policies RE-EVALUATED under perturbed follower rules.
+  No policy was retrained. The policies are state-feedback, so their
+  actions do respond to the perturbed trajectories - this is not a replay
+  of a fixed open-loop action sequence. But the STRONG form of the
+  'your followers are hardwired' objection is:
+        retrain the agent against different follower rules and see
+        whether it STILL selects regulation over training.
+  That requires training and is outside this evaluation-only task. What is
+  established here is that the learned policies' instrument choice is
+  robust to follower MISSPECIFICATION AT DEPLOYMENT (+/-20% on every
+  follower coefficient). What is NOT established is that the same policy
+  would be LEARNED under different follower rules. The write-up must state
+  the claim in the first form, not the second.
+
+  Stylised model; coefficients are hand-calibrated placeholders, not
+  data-estimated. Output declines under every condition (mean g < 0).
+======================================================================================================================

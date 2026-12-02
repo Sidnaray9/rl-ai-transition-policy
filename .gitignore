@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.ipynb_checkpoints/
+
+# Secrets and local config
+.env
+*.env
+.env.*
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+
+# Run logs and scratch output
+logs/
+*.log
+
+# Data: only the four small public FRED series in data/ are tracked.
+# Anything else dropped into data/ is ignored.
+data/*
+!data/*.csv
+!data/*.md

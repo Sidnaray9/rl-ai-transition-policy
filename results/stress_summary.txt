@@ -1,0 +1,14 @@
+Step 2A - Zero-Shot Stress Evaluation
+Calm-trained models evaluated in stress scenario (no retraining)
+
+Per-seed stress results:
+  Seed 0: calm=-3.104  stress=-6.958  drop=-3.854
+  Seed 1: calm=-3.083  stress=-4.933  drop=-1.850
+  Seed 2: calm=-3.098  stress=-6.267  drop=-3.169
+  Seed 3: calm=-3.147  stress=-4.929  drop=-1.782
+  Seed 4: calm=-3.136  stress=-4.938  drop=-1.802
+
+PPO 5-seed:  calm=-3.114±0.024  stress=-5.605±0.851  drop=-2.492
+Rule-based:  calm=-19.681  stress=-35.798  drop=-16.117
+Random:      calm=-36.826  stress=-60.716  drop=-23.890
+ 

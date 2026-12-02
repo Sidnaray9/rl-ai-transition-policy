@@ -1,0 +1,20 @@
+Step 2B - Stress Training + Cross-Evaluation
+Suffix: _v2
+Training: scenario='stress', 300000 steps, 5 seeds
+
+Per-seed stress-training results:
+  Seed 0: calm=-3.463  stress=-5.174
+  Seed 1: calm=-3.497  stress=-5.194
+  Seed 2: calm=-3.465  stress=-5.165
+  Seed 3: calm=-3.412  stress=-5.156
+  Seed 4: calm=-3.285  stress=-5.061
+
+2×2 Cross-Evaluation Table (mean ± std across 5 seeds):
+  Policy                            Calm eval     Stress eval
+  Calm-trained PPO               -3.063±0.014    -4.839±0.052
+  Stress-trained PPO             -3.425±0.075    -5.150±0.047
+  Rule-based                           -3.434         -19.645
+  Random                              -16.132         -40.794
+
+Generalisation gap (stress-trained in calm vs calm-trained in calm): -0.362
+Stress improvement (stress-trained vs calm-trained in stress): -0.311

@@ -1,0 +1,12 @@
+Reward-hacking check - detector recalibrated for w_policy_cost = 0.02
+Replaces the Calibration-A thresholds (spend<0.10, train<0.05), which produced
+four false positives under Calibration B. See sweep_common.py for the rationale.
+
+w_reserve=0.00: clean
+    note: mean train=0.002, transfer=0.000 (transfer≈0 is the dominated-instrument mechanism, L1)
+w_reserve=0.10: clean
+    note: mean train=0.008, transfer=0.000 (transfer≈0 is the dominated-instrument mechanism, L1)
+w_reserve=0.30: clean
+    note: mean train=0.001, transfer=0.000 (transfer≈0 is the dominated-instrument mechanism, L1)
+w_reserve=0.60: clean
+    note: mean train=0.000, transfer=0.000 (transfer≈0 is the dominated-instrument mechanism, L1)

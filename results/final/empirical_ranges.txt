@@ -1,0 +1,184 @@
+======================================================================================================================
+EMPIRICAL RANGES - are the model's state variables in a plausible region?
+======================================================================================================================
+  Model side   : all 35 Calibration-B (v2) policies x 2 scenarios = 70 rollouts, 80 quarters each.
+                 Ranges are pooled over every policy, seed and quarter within a scenario.
+  Data side    : FRED, quarterly. Daily/monthly series averaged within the quarter.
+  Windows      : FULL = each series' own history; 20-YEAR = 2006Q1-2025Q4, matching the model's 80-quarter horizon.
+  Guard        : full_rollout reproduces sweep_common.rollout bit-identically on u/d/g/y/r.
+  EVALUATION ONLY - nothing retrained, no model overwritten.
+
+----------------------------------------------------------------------------------------------------------------------
+0. NOTE ON THE POLICY ROSTER - 35 SAVED POLICIES, 30 NUMERICALLY DISTINCT
+----------------------------------------------------------------------------------------------------------------------
+  stress == w0.00  (seeds [0, 1, 2, 3, 4]) - IDENTICAL policy parameters, not merely similar.
+  This is expected rather than an error: train_stress.py and train_sweep.py at w_reserve=0.00 are the same training
+  configuration - stress scenario, no reserve penalty - on the same seeds, and PPO is deterministic given the seed,
+  so the two runs necessarily converge to the same network. The saved .zip files differ byte-for-byte only in
+  optimiser state and metadata. It is recorded because a pooled MEAN over 35 entries counts that behaviour twice;
+  pooled MIN and MAX are unaffected, since a duplicate cannot widen a range. Both pools are reported below so the
+  effect is visible rather than assumed negligible.
+
+----------------------------------------------------------------------------------------------------------------------
+1. MODEL STATE RANGES, pooled across all 35 saved policies
+----------------------------------------------------------------------------------------------------------------------
+  variable                          units                 stable min stable mean  stable max  stress min stress mean  stress max
+  u - unemployment rate             rate                      0.0500      0.0684      0.1345      0.0500      0.0810      0.1509
+  y - output index                  index, y(0) = 1           0.0643      0.5483      1.3366      0.0287      0.3854      1.0013
+  g - output growth                 rate/quarter             -0.0479     -0.0132      0.0200     -0.0839     -0.0259      0.0200
+  d - debt / GDP                    ratio, 1.0 = 100%         0.3000      0.6215      1.0025      0.3000      0.7167      1.0425
+  r - effective borrowing cost      rate                      0.0152      0.0219      0.0300      0.0199      0.0287      0.0426
+  A - AI adoption intensity         [0,1]                     0.2000      0.5741      0.9782      0.2000      0.5942      0.9782
+  S - workforce skill               [0,1]                     0.0870      0.2717      0.7991      0.1020      0.2733      0.8002
+  Res - reserve advantage index     [0,1]                     0.8753      0.8893      0.9000      0.5382      0.7279      0.9000
+
+  Read the calm ('stable') column as the model's behaviour with no external shock, and the
+  'stress' column as the shocked scenario every headline result is quoted from.
+
+  Same table over the 30 DISTINCT policies (duplicates counted once), to show what the duplication costs:
+  variable                          units                 stable min stable mean  stable max  stress min stress mean  stress max
+  u - unemployment rate             rate                      0.0500      0.0677      0.1345      0.0500      0.0804      0.1509
+  y - output index                  index, y(0) = 1           0.0643      0.5584      1.3366      0.0287      0.3911      1.0013
+  g - output growth                 rate/quarter             -0.0479     -0.0138      0.0200     -0.0839     -0.0268      0.0200
+  d - debt / GDP                    ratio, 1.0 = 100%         0.3000      0.6287      1.0025      0.3000      0.7209      1.0425
+  r - effective borrowing cost      rate                      0.0152      0.0221      0.0300      0.0199      0.0288      0.0426
+  A - AI adoption intensity         [0,1]                     0.2000      0.5617      0.9782      0.2000      0.5831      0.9782
+  S - workforce skill               [0,1]                     0.0870      0.2815      0.7991      0.1020      0.2813      0.8002
+  Res - reserve advantage index     [0,1]                     0.8753      0.8899      0.9000      0.5382      0.7284      0.9000
+
+  Largest change in any pooled mean from de-duplicating: 0.0124. Min and max are identical by construction.
+
+----------------------------------------------------------------------------------------------------------------------
+2. MODEL vs OBSERVED (FRED)
+----------------------------------------------------------------------------------------------------------------------
+                                               min      mean       max       n  window
+  u - unemployment rate   (vs UNRATE)
+    MODEL, stable                           0.0500    0.0684    0.1345    2800  80 qtrs x 35 saved (30 distinct)
+    MODEL, stress                           0.0500    0.0810    0.1509    2800  80 qtrs x 35 saved (30 distinct)
+    OBSERVED, FULL                          0.0257    0.0565    0.1300     315  1948Q1-2026Q3
+    OBSERVED, 20-YEAR                       0.0353    0.0578    0.1300      80  2006Q1-2025Q4
+    transform: percent / 100, averaged within quarter
+
+  d - debt / GDP   (vs GFDEGDQ188S)
+    MODEL, stable                           0.3000    0.6215    1.0025    2800  80 qtrs x 35 saved (30 distinct)
+    MODEL, stress                           0.3000    0.7167    1.0425    2800  80 qtrs x 35 saved (30 distinct)
+    OBSERVED, FULL                          0.3060    0.6422    1.3266     241  1966Q1-2026Q1
+    OBSERVED, 20-YEAR                       0.6122    0.9946    1.3266      80  2006Q1-2025Q4
+    transform: percent of GDP / 100 (model d = 1.0 means 100%)
+
+  r - effective borrowing cost   (vs DGS10)
+    MODEL, stable                           0.0152    0.0219    0.0300    2800  80 qtrs x 35 saved (30 distinct)
+    MODEL, stress                           0.0199    0.0287    0.0426    2800  80 qtrs x 35 saved (30 distinct)
+    OBSERVED, FULL                          0.0065    0.0581    0.1484     259  1962Q1-2026Q3
+    OBSERVED, 20-YEAR                       0.0065    0.0291    0.0507      80  2006Q1-2025Q4
+    transform: percent / 100, averaged within quarter
+    r is a STYLISED EFFECTIVE BORROWING COST on the whole outstanding debt stock, NOT literally the 10-year Treasury
+    yield. DGS10 is used as the closest single observable with the right order of magnitude and cyclical shape. Do
+    not write that the model's r is the 10-year yield.
+
+  g - output growth   (vs GDPC1)
+    MODEL, stable                          -0.0479   -0.0132    0.0200    2800  80 qtrs x 35 saved (30 distinct)
+    MODEL, stress                          -0.0839   -0.0259    0.0200    2800  80 qtrs x 35 saved (30 distinct)
+    OBSERVED, FULL                         -0.0820    0.0076    0.0748     317  1947Q2-2026Q2
+    OBSERVED, 20-YEAR                      -0.0820    0.0050    0.0748      80  2006Q1-2025Q4
+    transform: log(GDPC1_t / GDPC1_{t-1}); level series is not directly comparable to the model's growth rate
+
+----------------------------------------------------------------------------------------------------------------------
+3. IS EACH MODEL RANGE PLAUSIBLE? (stress scenario)
+----------------------------------------------------------------------------------------------------------------------
+  Two tests, because they answer different questions:
+    RANGE     - does the model's quarter-by-quarter range overlap the observed 20-year range?
+                Answers: could this value ever occur?
+    SUSTAINED - does the model's POOLED MEAN fall inside the range of every 80-quarter
+                rolling-window mean in the series' full history? Answers: could this value be
+                held for twenty years? This is the binding test - the model holds its values
+                for the whole horizon, so a one-quarter precedent is not a precedent.
+
+  u     RANGE      model [0.0500, 0.1509] vs observed 20y [0.0353, 0.1300]   -> PARTLY
+        ranges overlap but the model leaves the observed range
+  u     SUSTAINED  model mean 0.0810 vs the 236 rolling 80-quarter means [0.0461, 0.0705]   -> IMPLAUSIBLE
+        no US 80-quarter window is close: the model's 0.0810 is above every one of 236 windows, the nearest being
+        0.0705 (1974Q4-1994Q3), a gap of 0.0105 = 43% of the entire historical spread
+
+  d     RANGE      model [0.3000, 1.0425] vs observed 20y [0.6122, 1.3266]   -> PARTLY
+        ranges overlap but the model leaves the observed range
+  d     SUSTAINED  model mean 0.7167 vs the 162 rolling 80-quarter means [0.3470, 1.0023]   -> PLAUSIBLE
+        the model's sustained mean has US precedent over some 80-quarter window
+
+  r     RANGE      model [0.0199, 0.0426] vs observed 20y [0.0065, 0.0507]   -> PLAUSIBLE
+        model range sits inside the observed range
+  r     SUSTAINED  model mean 0.0287 vs the 180 rolling 80-quarter means [0.0289, 0.0923]   -> MARGINAL
+        outside, but only just: the model's 0.0287 sits 0.0002 below the nearest of 180 windows (0.0289,
+        2006Q4-2026Q3) - a gap of 0.3% of the historical spread, so this is an edge case, not a departure
+
+  g     RANGE      model [-0.0839, 0.0200] vs observed 20y [-0.0820, 0.0748]   -> PARTLY
+        ranges overlap but the model leaves the observed range
+  g     SUSTAINED  model mean -0.0259 vs the 238 rolling 80-quarter means [0.0038, 0.0107]   -> IMPLAUSIBLE
+        no US 80-quarter window is close: the model's -0.0259 is below every one of 238 windows, the nearest being
+        0.0038 (2000Q3-2020Q2), a gap of 0.0297 = 427% of the entire historical spread
+
+  The split matters most for g: its quarter-by-quarter RANGE overlaps the observed one, because
+  the US has had quarters as bad as the model's worst. Its SUSTAINED mean has no precedent whatever.
+  Reporting only the range test would make the model's central implausibility invisible.
+
+----------------------------------------------------------------------------------------------------------------------
+4. THE COMPOUNDED OUTPUT PATH, THREE WAYS
+----------------------------------------------------------------------------------------------------------------------
+  The headline growth number is quoted PER QUARTER. At that frequency a figure like -2.07%
+  reads as small. Compounded over the model's 80-quarter horizon it is not. Three ways:
+
+  condition                   mean g/qtr   exact y_80   (1+gbar)^80   annualised  recorded y_80
+  sweep w_reserve=0.00          -0.02042       0.1986        0.1920       -7.92%         0.1947
+  sweep w_reserve=0.60          -0.04066       0.0360        0.0361      -15.30%         0.0353
+
+    exact y_80    = prod(1 + g_t) over the 80 recorded quarters
+    (1+gbar)^80   = the number a reader computes from the mean growth figure alone
+    annualised    = (1 + gbar)^4 - 1
+    recorded y_80 = the y actually carried in the state at the final quarter (agrees with exact)
+
+  PLAINLY: the w_reserve=0.00 agent's mean growth of -0.0204 per quarter is -7.9% per year, sustained for 20 years.
+  US real GDP over the same 20-year window (2006Q1-2025Q4) grew at +0.0050 per quarter (+2.0% per year), and over
+  the full postwar history (1947Q2-2026Q2) at +0.0076 per quarter (+3.1% per year). The model's economy therefore
+  contracts at roughly the rate the US economy has historically grown, with the sign reversed, and it does so for
+  eighty consecutive quarters without recovery. No US postwar episode resembles this: the worst single quarter in
+  the full GDPC1 history is -0.0820, and that is one quarter, not eighty.
+
+  This is the single largest departure from plausibility in the model and it must be stated wherever growth or
+  output is quoted. It does not invalidate the comparative results - every policy is evaluated in the same
+  contracting economy, so the RANKINGS and the mechanism (regulation -> adoption -> displacement -> unemployment ->
+  reserve) are internally valid - but no absolute output number from this model should be read as a forecast, and
+  the 5.7x output ratio in WORK_LOG §6.2 is a ratio between two contractions, not between growth paths.
+
+----------------------------------------------------------------------------------------------------------------------
+5. PER-FAMILY DETAIL (stress scenario, min / mean / max over 5 seeds x 80 quarters)
+----------------------------------------------------------------------------------------------------------------------
+  family                                  u                     d                     r                     g                     y                    Res          
+  calm-trained (Step 1)           0.050/0.085/0.137     0.300/0.643/1.000     0.020/0.027/0.036    -0.052/-0.012/0.020    0.276/0.603/1.001     0.538/0.720/0.900   
+  stress-trained (Step 2B)        0.050/0.085/0.151     0.331/0.692/1.000     0.021/0.028/0.040    -0.082/-0.020/0.020    0.138/0.351/1.000     0.539/0.725/0.900   
+  sweep w_reserve=0.00            0.050/0.085/0.151     0.331/0.692/1.000     0.021/0.028/0.040    -0.082/-0.020/0.020    0.138/0.351/1.000     0.539/0.725/0.900   
+  sweep w_reserve=0.10            0.050/0.084/0.150     0.300/0.661/1.003     0.020/0.028/0.038    -0.084/-0.022/0.020    0.094/0.362/1.000     0.539/0.725/0.900   
+  sweep w_reserve=0.30            0.050/0.078/0.148     0.300/0.824/1.032     0.020/0.031/0.042    -0.077/-0.034/0.020    0.039/0.341/1.000     0.539/0.731/0.900   
+  sweep w_reserve=0.60            0.050/0.073/0.142     0.300/0.849/1.042     0.020/0.031/0.043    -0.079/-0.041/0.020    0.029/0.280/1.000     0.544/0.736/0.900   
+  ablation w=0.60, reg<=0.20      0.050/0.078/0.109     0.300/0.656/1.002     0.020/0.027/0.038    -0.062/-0.031/0.020    0.072/0.409/1.000     0.549/0.734/0.900   
+
+======================================================================================================================
+LIMITATIONS
+======================================================================================================================
+  The model is stylised and its coefficients are hand-calibrated placeholders, not estimated from these series. This
+  section is a PLAUSIBILITY CHECK on magnitudes and ranges - it is not an estimation, a calibration, or a validation
+  exercise, and nothing here was fitted to the data it is compared against.
+
+  r is a STYLISED EFFECTIVE BORROWING COST on the whole outstanding debt stock, NOT literally the 10-year Treasury
+  yield. DGS10 is used as the closest single observable with the right order of magnitude and cyclical shape. Do not
+  write that the model's r is the 10-year yield.
+
+  The model's y is an index normalised to 1.0 at quarter 0 and has no observable counterpart; A (AI adoption) and S
+  (workforce skill) are latent constructs in [0,1] with no series to compare against, and Res (reserve advantage) is
+  an index defined by this model. Only u, d, r and g are observable, so four of the eight state variables are
+  reported for completeness but cannot be checked against anything.
+
+  The two windows answer different questions. FULL shows what the series has ever done, which is the right benchmark
+  for asking whether a model value is possible at all. 20-YEAR matches the model's horizon and is the right
+  benchmark for asking whether a SUSTAINED model path is plausible - a value that occurs in one quarter of 1982 is
+  not evidence that the same value is plausible for eighty consecutive quarters.
+======================================================================================================================

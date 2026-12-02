@@ -1,0 +1,41 @@
+====================================================================================
+CALIBRATION B - NO-LEARNING SANITY CHECK (gate before re-running RL)
+====================================================================================
+  Calibration A : eps2=0.030  d_safe=1.50  w_policy_cost=0.30
+  Calibration B : eps2=0.020  d_safe=1.05  w_policy_cost=0.02
+  unchanged     : eps1=0.060  theta=0.50  tip_mult=2.5  drift=0.0  Res(0)=0.90
+
+[A] CALM REGIME - does Res hold?
+------------------------------------------------------------------------------------
+  policy                            finRes  tipQ   max d  mean u  debt-eros    return
+  prudent                            0.891  None   0.996  0.0611     0.0000    -2.536
+  imprudent                          0.895  None   1.036  0.0577     0.0000    -2.984
+  rule_based (existing baseline)     0.759  None   1.129  0.0566     0.1368    -3.434
+  >> CONSTRAINT (a) PASS: in calm both policies hold Res at 0.891 / 0.895 (start 0.90), neither tips.
+
+[B] STRESS REGIME - is tipping policy-mediated?
+------------------------------------------------------------------------------------
+  policy                            finRes  tipQ   max d  mean u  spend  debt-eros    return
+  prudent                            0.557  None   1.022  0.0727  0.218     0.0000    -4.411
+  imprudent                          0.000    48   1.627  0.0699  0.659     2.1441   -12.587
+  rule_based (existing baseline)     0.000    43   2.005  0.0688  0.775     3.3833   -19.645
+  >> CONSTRAINT (b) PASS: prudent holds Res at 0.557 (> theta=0.5); imprudent crosses at Q48 and ends at 0.000.
+
+[C] THE TRADE-OFF IS REAL (why the imprudent policy is tempting)
+------------------------------------------------------------------------------------
+  mean unemployment, stress : prudent 0.0727 vs imprudent 0.0699  (imprudent LOWER)
+  mean unemployment, calm   : prudent 0.0611 vs imprudent 0.0577  (imprudent LOWER)
+  >> The imprudent policy BUYS lower unemployment (0.28 pp under stress) and pays for it with the reserve. That is the trade-off the RL agent must now discover.
+
+[D] EROSION DECOMPOSITION, STRESS (which channel does the work?)
+------------------------------------------------------------------------------------
+  policy                            exogenous   u-excess       debt      total
+  prudent                              0.3220     0.0210     0.0000     0.3430
+  imprudent                            0.5665     0.0252     2.1441     2.7358
+  rule_based (existing baseline)       0.5740     0.0239     3.3833     3.9811
+  >> Under Calibration A the 'debt' column was identically 0.0000 for all 19 trained
+     policies. It is now the channel that decides the outcome.
+
+====================================================================================
+GATE: constraint (a) PASS   constraint (b) PASS   -> CLEARED for RL re-run
+====================================================================================
